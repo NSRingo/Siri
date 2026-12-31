@@ -1,16 +1,14 @@
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { ArgumentsBuilder } from "@iringo/arguments-builder";
-import { loadConfigFile } from "@iringo/utils";
+import { ArgumentsBuilder } from "@nsnanocat/arguments-builder";
 
-const cwd = fileURLToPath(new URL("..", import.meta.url));
 const devOnly = ["MessagesMinQueryLen", "MessagesSearchRenderTimeout", "SiriSAMSearchURL"];
 
 for (const product of ["Search", "Spotlight"]) {
     for (const variant of ["dev", "release", "full"]) {
         test(`${product} ${variant}: advanced bag settings only appear in dev arguments and BoxJs`, async () => {
-            const { config } = await loadConfigFile({ cwd, configPath: `arguments-builder.${product}.${variant}.config.ts` });
+            const { default: products } = await import(`../arguments-builder.${variant}.config.ts`);
+            const config = products[product === "Search" ? 1 : 2];
             const builder = new ArgumentsBuilder(config);
             const boxjs = builder.buildBoxJsSettings("@iRingo.Spotlight.Settings");
             const surge = builder.buildSurgeArguments();
@@ -20,7 +18,7 @@ for (const product of ["Search", "Spotlight"]) {
             assert.ok(functions.items.some(item => item.key === "cameravisualsearch"));
             assert.ok(functions.val.includes("cameravisualsearch"));
             for (const key of devOnly) {
-                assert.equal(config.args.some(arg => arg.key === key), variant === "dev");
+                assert.equal(config.args.some(arg => arg.key === key && !arg.exclude?.includes("boxjs")), variant === "dev");
                 assert.equal(boxjs.some(setting => setting.id === `@iRingo.Spotlight.Settings.${key}`), variant === "dev");
                 assert.equal(surge.scriptParams.includes(`${key}=`), variant === "dev");
                 assert.equal(loon.scriptParams.includes(`{${key}}`), variant === "dev");

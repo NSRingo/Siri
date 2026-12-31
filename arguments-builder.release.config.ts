@@ -1,7 +1,10 @@
-import { defineConfig } from "@iringo/arguments-builder";
-import { siri, output, storage, logLevel } from "./arguments-builder.full.config";
+import { defineConfig } from "@nsnanocat/arguments-builder";
+import { siri, spotlight, storage, logLevel, output, searchOutput, spotlightOutput } from "./arguments-builder.full.config.ts";
 
-export default defineConfig({
-    output: output,
-    args: [...siri, ...storage, ...logLevel],
-});
+const searchArgs = [...spotlight, ...storage, ...logLevel];
+
+export default defineConfig([
+    { output, args: [...siri, ...storage, ...logLevel] },
+    { output: searchOutput, args: searchArgs },
+    { output: spotlightOutput, args: searchArgs },
+]);

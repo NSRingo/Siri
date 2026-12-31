@@ -1,29 +1,10 @@
-import { defineConfig } from "@iringo/arguments-builder";
-
-type Arg = {
-    key: string;
-    type: "string" | "number" | "boolean" | "array";
-    boxJsType?: "number" | "boolean" | "text" | "slider" | "textarea" | "radios" | "checkboxes" | "colorpicker" | "selects" | "modalSelects" | undefined;
-    name?: string | undefined;
-    description?: string | undefined;
-    // biome-ignore lint/suspicious/noExplicitAny: Copy from upstream `@iringo/arguments-builder`
-    defaultValue?: any;
-    options?:
-        | {
-              key: string;
-              label?: string | undefined;
-          }[]
-        | undefined;
-    placeholder?: string | undefined;
-    exclude?: ("surge" | "loon" | "boxjs" | "dts")[] | undefined;
-};
+import { type ArgumentItem as Arg, defineConfig } from "@nsnanocat/arguments-builder";
 
 export const output = {
     surge: {
         path: "./dist/iRingo.Siri.sgmodule",
         template: "./template/Siri/surge.handlebars",
         transformEgern: {
-            enable: true,
             path: "./dist/iRingo.Siri.yaml",
         },
     },
@@ -41,11 +22,7 @@ export const output = {
             template: "./template/Siri/stash.handlebars",
         },
     ],
-    dts: {
-        isExported: true,
-        path: "./src/types.d.ts",
-    },
-    boxjsSettings: {
+    boxjs: {
         path: "./template/Siri/boxjs.settings.json",
         scope: "@iRingo.Siri.Settings",
     },
@@ -56,7 +33,6 @@ export const searchOutput = {
         path: "./dist/iRingo.Search.sgmodule",
         template: "./template/Search/surge.handlebars",
         transformEgern: {
-            enable: true,
             path: "./dist/iRingo.Search.yaml",
         },
     },
@@ -74,11 +50,7 @@ export const searchOutput = {
             template: "./template/Search/stash.handlebars",
         },
     ],
-    dts: {
-        isExported: true,
-        path: "./src/types.Spotlight.d.ts",
-    },
-    boxjsSettings: {
+    boxjs: {
         path: "./template/Search/boxjs.settings.json",
         scope: "@iRingo.Spotlight.Settings",
     },
@@ -99,11 +71,7 @@ export const spotlightOutput = {
             template: "./template/Spotlight/stash.handlebars",
         },
     ],
-    dts: {
-        isExported: true,
-        path: "./src/types.Spotlight.d.ts",
-    },
-    boxjsSettings: {
+    boxjs: {
         path: "./template/Spotlight/boxjs.settings.json",
         scope: "@iRingo.Spotlight.Settings",
     },
@@ -591,7 +559,7 @@ export const storage: Arg[] = [
         name: "[储存] 配置类型",
         defaultValue: "PersistentStore",
         type: "string",
-        exclude: ["boxjs"],
+        exclude: ["boxjs", "preferences"],
         options: [
             { key: "Argument", label: "优先使用 $argument，其次使用 PersistentStore (BoxJs)，最后使用 database.mjs 的默认配置" },
             { key: "PersistentStore", label: "优先使用来自 BoxJs 等，由 $persistentStore 提供的配置，其次使用 $argument，最后使用 database.mjs 的默认配置" },
@@ -637,7 +605,13 @@ export const logLevel: Arg[] = [
     },
 ];
 
-export default defineConfig({
-    output,
-    args: [...siri, ...storage, ...logLevel],
-});
+const searchArgs: Arg[] = [
+    ...spotlight, ...storage, ...logLevel,
+    ...[...messages, siriSAMSearchURL].map((field): Arg => ({ ...field, exclude: ["surge", "loon", "boxjs", "preferences"] })),
+];
+
+export default defineConfig([
+    { output: { boxjs: output.boxjs, dts: { isExported: true, path: "./src/types.d.ts" } }, args: [...siri, ...storage, ...logLevel] },
+    { output: { boxjs: searchOutput.boxjs, dts: { isExported: true, path: "./src/types.Spotlight.d.ts" } }, args: searchArgs },
+    { output: { boxjs: spotlightOutput.boxjs }, args: searchArgs },
+]);

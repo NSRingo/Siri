@@ -145,4 +145,28 @@ export interface Settings {
      * @defaultValue "WARN"
      */
     LogLevel?: 'OFF' | 'ERROR' | 'WARN' | 'INFO' | 'DEBUG' | 'ALL';
+    /**
+     * [信息] 最短查询长度
+     *
+     * messages.min_query_len。默认留空不改写；填写数字后仅对已选的信息功能生效。
+     *
+     * @defaultValue ""
+     */
+    MessagesMinQueryLen?: number | '';
+    /**
+     * [信息] 搜索渲染超时
+     *
+     * messages.search_render_timeout。默认留空不改写；填写数字后仅对已选的信息功能生效。
+     *
+     * @defaultValue ""
+     */
+    MessagesSearchRenderTimeout?: number | '';
+    /**
+     * [Siri] SAM 搜索 URL
+     *
+     * 根级 sam_search_url。留空或 undefined 时不检查、不改写该 URL，也不插入该属性。
+     *
+     * @defaultValue "https://api-siri-prod.apple.com"
+     */
+    SiriSAMSearchURL?: string;
 }

@@ -37,29 +37,18 @@
         "sgmoudle:dev": "sgmoudle dev",
         "update": "npm update --save",
         "dev": "npm-run-all --parallel build:dev build:dev-args",
-        "build:dev-args": "npm-run-all --serial build:dev-args:*",
-        "build:release-args": "npm-run-all --serial build:release-args:*",
-        "build:full-args": "npm-run-all --serial build:full-args:*",
+        "build:dev-args": "arguments-builder build -c arguments-builder.dev.config.ts",
+        "build:release-args": "arguments-builder build -c arguments-builder.release.config.ts",
+        "build:full-args": "arguments-builder boxjs -c arguments-builder.full.config.ts",
         "build:args": "npm-run-all --serial build:release-args build:full-args",
-        "build:dev-args:siri": "arguments-builder build -c arguments-builder.dev.config.ts",
-        "build:release-args:siri": "arguments-builder build -c arguments-builder.release.config.ts",
-        "build:full-args:siri": "arguments-builder boxjs -c arguments-builder.full.config.ts",
-        "build:dev-args:search": "arguments-builder build -c arguments-builder.Search.dev.config.ts",
-        "build:release-args:search": "arguments-builder build -c arguments-builder.Search.release.config.ts",
-        "build:full-args:search": "arguments-builder boxjs -c arguments-builder.Search.full.config.ts",
-        "build:dev-args:spotlight": "arguments-builder build -c arguments-builder.Spotlight.dev.config.ts",
-        "build:release-args:spotlight": "arguments-builder build -c arguments-builder.Spotlight.release.config.ts",
-        "build:full-args:spotlight": "arguments-builder boxjs -c arguments-builder.Spotlight.full.config.ts",
-        "dts": "npm-run-all --serial dts:*",
-        "dts:siri": "arguments-builder dts -c arguments-builder.full.config.ts",
-        "dts:spotlight": "arguments-builder dts -c arguments-builder.Search.full.config.ts"
+        "dts": "arguments-builder dts -c arguments-builder.full.config.ts"
     },
     "browserslist": [
         "iOS >= 15"
     ],
     "devDependencies": {
         "@biomejs/biome": "2.1.4",
-        "@iringo/arguments-builder": "^1.8.5",
+        "@nsnanocat/arguments-builder": "2.0.1",
         "@iringo/sgmoudle-tools": "^1.2.2",
         "@rollup/plugin-node-resolve": "^16.0.3",
         "@rollup/plugin-terser": "^1.0.0",
@@ -81,7 +70,7 @@
         "packages/*"
     ],
     "overrides": {
-        "@iringo/surge2egern": {
+        "@nsnanocat/surge2egern": {
             "puppeteer": "25.7.0"
         }
     }

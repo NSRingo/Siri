@@ -1,8 +1,8 @@
 import { defineConfig } from "@iringo/sgmoudle-tools";
-import { ArgumentsBuilder } from "@iringo/arguments-builder";
-import argConfig from "./arguments-builder.dev.config";
+import { ArgumentsBuilder } from "@nsnanocat/arguments-builder";
+import argConfig from "./arguments-builder.dev.config.ts";
 
-const args = new ArgumentsBuilder(argConfig);
+const args = new ArgumentsBuilder(argConfig[0]);
 const { scriptParams } = args.buildSurgeArguments();
 
 export default defineConfig({
